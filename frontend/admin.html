@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Manage Services - Estimator</title>
+
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Page-specific styles -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            width: 400px;
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #2e7d32;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background-color: #1b5e20;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin-top: 20px;
+        }
+
+        li {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9f9f9;
+            padding: 8px 12px;
+            margin-top: 5px;
+            border-radius: 4px;
+            border: 1px solid #eee;
+        }
+
+        .delete-btn {
+            background-color: #c62828;
+            width: auto;
+            padding: 5px 10px;
+            margin: 0;
+            font-size: 0.9em;
+        }
+
+        .delete-btn:hover {
+            background-color: #b71c1c;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #1976d2;
+            text-decoration: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a href="index.html">Estimator Portal</a>
+        <a href="admin.html">Manage Services</a>
+    </div>
+
+    <div class="card">
+        <h2>Manage Services</h2>
+
+        <label for="newService">Service Name</label>
+        <input type="text" id="newService" placeholder="e.g. insulation">
+
+        <label for="newRate">Rate (CHF per sq ft)</label>
+        <input type="number" id="newRate" placeholder="e.g. 45.0">
+
+        <button onclick="addService()">Add / Update Service</button>
+
+        <h3 style="margin-top:30px; color:#444;">Existing Services</h3>
+        <ul id="serviceList"></ul>
+
+        <a href="index.html" class="back-link">← Back to Estimator</a>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        async function loadServices() {
+            const response = await fetch(`${API_URL}/services`);
+            const data = await response.json();
+
+            const list = document.getElementById("serviceList");
+            list.innerHTML = "";
+
+            data.services.forEach(service => {
+                const li = document.createElement("li");
+
+                li.innerHTML = `
+                    <span>${service}</span>
+                    <button class="delete-btn"
+                            onclick="deleteService('${service}')">
+                        Delete
+                    </button>
+                `;
+
+                list.appendChild(li);
+            });
+        }
+
+        async function addService() {
+            const service = document.getElementById("newService").value.trim();
+            const rate = parseFloat(document.getElementById("newRate").value);
+
+            if (!service || !rate || rate <= 0) {
+                alert("Please provide a valid service name and rate.");
+                return;
+            }
+
+            const response = await fetch(`${API_URL}/services`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    project_type: service,
+                    rate: rate
+                })
+            });
+
+            if (response.ok) {
+                document.getElementById("newService").value = "";
+                document.getElementById("newRate").value = "";
+                loadServices();
+            } else {
+                const data = await response.json();
+                alert(data.detail || "Failed to add service.");
+            }
+        }
+
+        async function deleteService(serviceName) {
+
+            if (!confirm(`Are you sure you want to delete '${serviceName}'?`))
+                return;
+
+            const response = await fetch(
+                `${API_URL}/services/${encodeURIComponent(serviceName)}`,
+                {
+                    method: "DELETE"
+                }
+            );
+
+            if (response.ok) {
+                loadServices();
+            } else {
+                const data = await response.json();
+                alert(data.detail || "Failed to delete service.");
+            }
+        }
+
+        loadServices();
+    </script>
+
+</body>
+</html>

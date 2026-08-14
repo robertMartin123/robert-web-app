@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Cost Estimator Portal</title>
+
+    <!-- Shared Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- Page-specific styles -->
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+            width: 350px;
+        }
+
+        h2 {
+            color: #333;
+            text-align: center;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        select,
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            background-color: #1976d2;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        button:hover {
+            background-color: #115293;
+        }
+
+        #result {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #2e7d32;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <a href="index.html">Estimator Portal</a>
+        <a href="admin.html">Manage Services</a>
+    </div>
+
+    <div class="card">
+        <h2>Estimator Portal</h2>
+
+        <label for="projectType">Project Type</label>
+        <select id="projectType"></select>
+
+        <label for="sqFt">Surface Area (sq ft)</label>
+        <input type="number" id="sqFt" placeholder="e.g. 500">
+
+        <button onclick="calculate()">Calculate Estimate</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        const API_URL = "http://127.0.0.1:8000";
+
+        // Load services into the dropdown
+        async function loadServices() {
+            const response = await fetch(`${API_URL}/services`);
+            const data = await response.json();
+
+            const select = document.getElementById("projectType");
+            select.innerHTML = "";
+
+            data.services.forEach(service => {
+                const option = document.createElement("option");
+                option.value = service;
+                option.textContent =
+                    service.charAt(0).toUpperCase() + service.slice(1);
+                select.appendChild(option);
+            });
+        }
+
+        // Calculate project estimate
+        async function calculate() {
+
+            const projectType = document.getElementById("projectType").value;
+            const sqFt = parseFloat(document.getElementById("sqFt").value);
+            const resultDiv = document.getElementById("result");
+
+            if (!sqFt || sqFt <= 0) {
+                alert("Please enter a valid surface area.");
+                return;
+            }
+
+            const response = await fetch(`${API_URL}/calculate`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    project_type: projectType,
+                    sq_ft: sqFt
+                })
+            });
+
+            const data = await response.json();
+
+            if (response.ok) {
+                resultDiv.textContent =
+                    `Estimated Price: CHF ${data.total_price.toFixed(2)}`;
+            } else {
+                alert(data.detail || "An error occurred.");
+            }
+        }
+
+        loadServices();
+    </script>
+
+</body>
+
+</html>
