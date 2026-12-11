@@ -13,11 +13,8 @@
         body {
             font-family: Arial, sans-serif;
             background-color: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            height: 100vh;
             margin: 0;
+            min-height: 100vh;
         }
 
         .card {
@@ -81,20 +78,26 @@
     <div class="navbar">
         <a href="index.html">Estimator Portal</a>
         <a href="admin.html">Manage Services</a>
+
+        <div id="admin-area"></div>
     </div>
 
-    <div class="card">
-        <h2>Estimator Portal</h2>
+    <div class="estimator-container">
 
-        <label for="projectType">Project Type</label>
-        <select id="projectType"></select>
+        <div class="card">
+            <h2>Estimator Portal</h2>
 
-        <label for="sqFt">Surface Area (sq ft)</label>
-        <input type="number" id="sqFt" placeholder="e.g. 500">
+            <label for="projectType">Project Type</label>
+            <select id="projectType"></select>
 
-        <button onclick="calculate()">Calculate Estimate</button>
+            <label for="sqFt">Surface Area (sq ft)</label>
+            <input type="number" id="sqFt" placeholder="e.g. 500">
 
-        <div id="result"></div>
+            <button onclick="calculate()">Calculate Estimate</button>
+
+            <div id="result"></div>
+        </div>
+
     </div>
 
     <script>
@@ -150,7 +153,50 @@
             }
         }
 
+        // Check whether an administrator is logged in
+        async function checkAuthentication() {
+
+            const response = await fetch(`${API_URL}/me`);
+
+            const adminArea = document.getElementById("admin-area");
+
+            if (response.ok) {
+                const data = await response.json();
+
+                adminArea.innerHTML = `
+            <span>Logged in as ${data.username}</span>
+            <button onclick="logout()">Logout</button>
+
+        `;
+
+            } else {
+                adminArea.innerHTML = `
+            <a href="/frontend/login.html">Admin Login</a>
+        `;
+            }
+        }
+
+        // Log out the administrator
+async function logout() {
+
+    const response = await fetch(`${API_URL}/logout`, {
+        method: "POST"
+    });
+
+    if (response.ok) {
+        window.location.href = "/frontend/index.html";
+    } else {
+        alert("Logout failed. Please try again.");
+    }
+}
+
+
+
+
+
         loadServices();
+        checkAuthentication();
+
     </script>
 
 </body>

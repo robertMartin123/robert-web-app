@@ -10,20 +10,20 @@
     <!-- Page-specific styles -->
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f6f9;
-            display: flex;
-            justify-content: center;
-            padding-top: 50px;
-            margin: 0;
-        }
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    margin: 0;
+    min-height: 100vh;
+}
 
         .card {
-            background: white;
+            width: 100%;
+            max-width: 400px;
+            margin: 50px auto;
             padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            width: 400px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
         }
 
         h2 {
@@ -104,8 +104,10 @@
 
     <!-- Navigation Bar -->
     <div class="navbar">
-        <a href="index.html">Estimator Portal</a>
-        <a href="admin.html">Manage Services</a>
+    <a href="index.html">Estimator Portal</a>
+    <a href="admin.html">Manage Services</a>
+
+    <div id="admin-area"></div>
     </div>
 
     <div class="card">
@@ -127,6 +129,40 @@
 
     <script>
         const API_URL = "http://127.0.0.1:8000";
+
+        // Check whether an administrator is logged in
+    async function checkAuthentication() {
+
+        const response = await fetch(`${API_URL}/me`);
+
+        if (!response.ok) {
+        window.location.href = "/frontend/login.html";
+        return;
+        }
+
+        const data = await response.json();
+
+    const adminArea = document.getElementById("admin-area");
+
+        adminArea.innerHTML = `
+        <span>Logged in as ${data.username}</span>
+        <button onclick="logout()">Logout</button>
+    `;
+    }
+
+    // Log out the administrator
+    async function logout() {
+
+        const response = await fetch(`${API_URL}/logout`, {
+        method: "POST"
+        });
+
+        if (response.ok) {
+        window.location.href = "/frontend/login.html";
+        } else {
+        alert("Logout failed. Please try again.");
+        }
+    }
 
         async function loadServices() {
             const response = await fetch(`${API_URL}/services`);
@@ -200,7 +236,10 @@
             }
         }
 
-        loadServices();
+        checkAuthentication().then(() => {
+            loadServices();
+        });
+
     </script>
 
 </body>

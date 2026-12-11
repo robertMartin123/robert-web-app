@@ -3,34 +3,48 @@ body {
     font-family: Arial, sans-serif;
     background-color: #f4f6f9;
     margin: 0;
-    padding-top: 60px; /* Space for fixed navbar */
-    display: flex;
-    justify-content: center;
+    min-height: 100vh;
 }
 
 /* Professional Navbar Styling */
 .navbar {
-    background: #333;
-    padding: 10px 20px;
     display: flex;
+    align-items: center;
     gap: 20px;
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    box-sizing: border-box;
-    z-index: 1000;
+    padding: 12px 24px;
+}
+
+
+#admin-area {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    white-space: nowrap;
+}
+
+#admin-area button {
+    width: auto;
+    margin: 0;
+    padding: 8px 16px;
+}
+
+.navbar {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 12px 24px;
+    background-color: #e5e7eb;
 }
 
 .navbar a {
-    color: white;
+    color: #333333;
     text-decoration: none;
-    font-weight: bold;
-    font-size: 0.9em;
+    font-weight: 600;
 }
 
 .navbar a:hover {
-    color: #90caf9;
+    color: #1976d2;
 }
 
 /* Reusable Card Component */
@@ -41,6 +55,12 @@ body {
     box-shadow: 0 4px 10px rgba(0,0,0,0.1);
     width: 400px;
     margin-top: 20px;
+}
+
+.estimator-container {
+    display: flex;
+    justify-content: center;
+    padding-top: 60px;
 }
 
 h2 {
